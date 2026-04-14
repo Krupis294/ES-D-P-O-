@@ -8,6 +8,8 @@ def ts_to_time(ts: int) -> str:
     return datetime.fromtimestamp(ts).strftime("%H:%M")
 
 url = "https://dashboard.dpo.cz/api/server"
+# 1  - Směr Poruba
+# 2  - Směr Centrum
 mode = 1
 
 payload = {
@@ -32,7 +34,7 @@ for trip in trips:
     linka    = trip["shortName"]
     smer     = trip["headsign"]
     platform = trip.get("platform", "?")
-    if platform not in "1" and platform not in "2":
+    if platform not in str(mode):
         continue
     plan_odjezd  = ts_to_time(trip["scheduledDeparture"])
     real_odjezd  = ts_to_time(trip["realtimeDeparture"])
