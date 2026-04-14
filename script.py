@@ -1,26 +1,17 @@
-from urllib.request import urlopen
-from bs4 import BeautifulSoup
-url = "https://dashboard.dpo.cz/apps/departures"
-page = urlopen(url)
-page
-html_bytes = page.read()
-html = html_bytes.decode("utf-8")
-#print(html)
-soup = BeautifulSoup(html, 'lxml')
-#print(soup.prettify())
-
-elements = soup.find_all('div', class_='departuresWidget-module-scss-module__fxh2Wq__text')
-for element in elements:
-    print(element)
-
-#JSON request jejich API
+#Request jejich API pro získání JSONu
 import requests
 import time
+import json
+from datetime import datetime
+
+def ts_to_time(ts: int) -> str:
+    return datetime.fromtimestamp(ts).strftime("%H:%M")
 
 url = "https://dashboard.dpo.cz/api/server"
+mode = 1
 
 payload = {
-    "endpoint": f"navi/group/stoptimes?numberOfDepartures=30&groupID=Z50146&startTime=1776177821&lineID=",
+    "endpoint": f"navi/group/stoptimes?numberOfDepartures=30&groupID=Z50146&startTime={int(time.time())}&lineID=",
     "apiMethod": "GET",
     "data": {}
 }
@@ -33,5 +24,24 @@ headers = {
 
 r = requests.post(url, json=payload, headers=headers)
 
-print(r.json())
+data = r.json()
+stop = data["data"]["stop"]
 
+trips = stop["trips"]
+for trip in trips:
+    linka    = trip["shortName"]
+    smer     = trip["headsign"]
+    platform = trip.get("platform", "?")
+    if platform not in "1" and platform not in "2":
+        continue
+    plan_odjezd  = ts_to_time(trip["scheduledDeparture"])
+    real_odjezd  = ts_to_time(trip["realtimeDeparture"])
+    zpozdeni_min = trip.get("departureDelay", trip.get("arrivalDelay", 0))
+ 
+    zpozdeni_str = f"+{zpozdeni_min} min" if zpozdeni_min > 0 else "včas"
+    print(
+        f"  Linka {linka:>3}  →  {smer:<30}"
+        f"  Odjezd: {plan_odjezd} {+ zpozdeni_min if zpozdeni_min>0 else ""}"
+    )
+    
+    
