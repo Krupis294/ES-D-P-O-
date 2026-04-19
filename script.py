@@ -28,7 +28,6 @@ r = requests.post(url, json=payload, headers=headers)
 
 data = r.json()
 stop = data["data"]["stop"]
-
 trips = stop["trips"]
 for trip in trips:
     linka    = trip["shortName"]
@@ -39,11 +38,11 @@ for trip in trips:
     plan_odjezd  = ts_to_time(trip["scheduledDeparture"])
     real_odjezd  = ts_to_time(trip["realtimeDeparture"])
     zpozdeni_min = trip.get("departureDelay", trip.get("arrivalDelay", 0))
- 
-    zpozdeni_str = f"+{zpozdeni_min} min" if zpozdeni_min > 0 else "včas"
-    print(
-        f"  Linka {linka:>3}  →  {smer:<30}"
-        f"  Odjezd: {plan_odjezd} {+ zpozdeni_min if zpozdeni_min>0 else ""}"
-    )
+    departure = max(0, round((trip["realtimeDeparture"] - time.time()) / 60))
+    if departure != 0:
+        print(
+            f"  Linka {linka:>3}  →  {smer:<30}"
+            f"  Odjezd: {plan_odjezd} {'+' + str(zpozdeni_min) if zpozdeni_min>0 else ''} ({departure} min)"
+        )
     
     
