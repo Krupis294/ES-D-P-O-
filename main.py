@@ -28,7 +28,6 @@ def connect_wifi():
     max_wait = 20
     while max_wait > 0:
         status = wlan.status()
-        print('Status:', status)
         if wlan.isconnected():
             break
         if status < 0:
@@ -37,10 +36,8 @@ def connect_wifi():
         time.sleep(1)
     
     if wlan.isconnected():
-        print('Připojeno:', wlan.ifconfig()[0])
         return True
     else:
-        print('Selhalo, status:', wlan.status())
         return False
 
 def ts_to_time(ts: int) -> str:
@@ -64,8 +61,7 @@ def on_press(pin):
     last_press = now
     mode = 1 if mode == 2 else 2
     color = 0xF800 if mode == 2 else 0x001F
-    last_minute = -1  # vynuluj cache, aby se hned načetly nové odjezdy
-    print(f'Tlačítko zmačknuto! Mode: {mode}')
+    last_minute = -1  # vynuluje cache, aby se hned načetly nové odjezdy
 
 def dpo_get_departures(current_time,mode):
     url = "https://dashboard.dpo.cz/api/server"
